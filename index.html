@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="لیست کامل صرافی‌های ارز دیجیتال - رتبه‌بندی صرافی‌های برتر جهان">
+    <title>لیست صرافی‌های ارز دیجیتال</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95em;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th {
+            padding: 15px;
+            text-align: right;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tbody tr:nth-child(even):hover {
+            background-color: #e9ecef;
+        }
+
+        .rank {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .exchange-name {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .persian-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #212529;
+            margin-bottom: 5px;
+        }
+
+        .english-name {
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+
+        .volume {
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .growth {
+            color: #28a745;
+            font-size: 0.9em;
+        }
+
+        .growth.negative {
+            color: #dc3545;
+        }
+
+        .currencies {
+            color: #495057;
+        }
+
+        .pairs {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2em;
+            color: #6c757d;
+        }
+
+        .error {
+            text-align: center;
+            padding: 50px;
+            color: #dc3545;
+            font-size: 1.1em;
+        }
+
+        .link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .link:hover {
+            text-decoration: underline;
+        }
+
+        .refresh-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 1em;
+        }
+
+        .refresh-btn:hover {
+            background: #5568d3;
+        }
+
+        .refresh-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            table {
+                font-size: 0.85em;
+            }
+
+            th, td {
+                padding: 10px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 لیست صرافی‌های ارز دیجیتال</h1>
+            <p>رتبه‌بندی کامل صرافی‌های برتر جهان</p>
+        </div>
+
+        <div class="stats" id="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="totalExchanges">-</div>
+                <div class="stat-label">تعداد کل صرافی‌ها</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalVolume">-</div>
+                <div class="stat-label">حجم معاملات</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <button class="refresh-btn" id="refreshBtn" onclick="loadExchanges()">🔄 به‌روزرسانی</button>
+            <div id="loading" class="loading">در حال بارگذاری...</div>
+            <div id="error" class="error" style="display: none;"></div>
+            <table id="exchangesTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>رتبه</th>
+                        <th>صرافی</th>
+                        <th>معاملات روزانه</th>
+                        <th>رشد</th>
+                        <th>تعداد ارز</th>
+                        <th>جفت ارزها</th>
+                        <th>عمق بازار</th>
+                        <th>کارمزد</th>
+                        <th>لینک</th>
+                    </tr>
+                </thead>
+                <tbody id="exchangesBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - can be overridden by environment
+        const API_URL = window.API_URL || 'http://localhost:5000/api/exchanges';
+        const MAX_RETRIES = window.MAX_RETRIES || 3;
+        const RETRY_DELAY = window.RETRY_DELAY || 1000; // milliseconds
+
+        // XSS Protection - Escape HTML
+        function escapeHtml(text) {
+            if (text == null) return '';
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return String(text).replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Validate URL
+        function isValidUrl(url) {
+            try {
+                const parsed = new URL(url);
+                return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+            } catch {
+                return false;
+            }
+        }
+
+        // Show loading state
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('exchangesTable').style.display = 'none';
+            document.getElementById('refreshBtn').disabled = true;
+        }
+
+        // Hide loading state
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('refreshBtn').disabled = false;
+        }
+
+        // Fetch with retry logic
+        async function fetchWithRetry(url, retries = MAX_RETRIES) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, RETRY_DELAY * (i + 1)));
+                }
+            }
+        }
+
+        // Load exchanges data
+        async function loadExchanges() {
+            showLoading();
+            
+            try {
+                const result = await fetchWithRetry(API_URL);
+                
+                if (result && result.success) {
+                    displayExchanges(result.data);
+                    updateStats(result.data);
+                } else {
+                    showError('خطا در دریافت داده‌ها');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('خطا در اتصال به سرور. لطفا مطمئن شوید که سرور در حال اجرا است.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Display exchanges in table
+        function displayExchanges(exchanges) {
+            const tbody = document.getElementById('exchangesBody');
+            const table = document.getElementById('exchangesTable');
+            
+            if (!exchanges || exchanges.length === 0) {
+                showError('هیچ داده‌ای یافت نشد');
+                return;
+            }
+            
+            table.style.display = 'table';
+            
+            tbody.innerHTML = exchanges.map(exchange => {
+                const rank = escapeHtml(exchange.rank || '');
+                const persianName = escapeHtml(exchange.persian_name || '-');
+                const englishName = escapeHtml(exchange.english_name || '-');
+                const dailyVolume = escapeHtml(exchange.daily_volume || 'نامشخص');
+                const growth = escapeHtml(exchange.growth_percentage || '-');
+                const numCurrencies = escapeHtml(exchange.num_currencies || '-');
+                const numPairs = escapeHtml(exchange.num_pairs || '-');
+                const marketDepth = escapeHtml(exchange.market_depth || 'نامشخص');
+                const fees = escapeHtml(exchange.fees || 'نامشخص');
+                
+                // Determine growth class
+                const growthClass = growth && growth.includes('-') ? 'negative' : '';
+                
+                // Validate and create link
+                let linkHtml = '-';
+                if (exchange.url && isValidUrl(exchange.url)) {
+                    const safeUrl = escapeHtml(exchange.url);
+                    linkHtml = `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="link">مشاهده</a>`;
+                }
+                
+                return `
+                    <tr>
+                        <td class="rank">${rank}</td>
+                        <td>
+                            <div class="exchange-name">
+                                <span class="persian-name">${persianName}</span>
+                                <span class="english-name">${englishName}</span>
+                            </div>
+                        </td>
+                        <td class="volume">${dailyVolume}</td>
+                        <td class="growth ${growthClass}">${growth}</td>
+                        <td class="currencies">${numCurrencies}</td>
+                        <td class="pairs">${numPairs}</td>
+                        <td>${marketDepth}</td>
+                        <td>${fees}</td>
+                        <td>${linkHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Update statistics
+        function updateStats(exchanges) {
+            if (!exchanges || exchanges.length === 0) {
+                document.getElementById('totalExchanges').textContent = '0';
+                document.getElementById('totalVolume').textContent = '-';
+                return;
+            }
+            
+            document.getElementById('totalExchanges').textContent = exchanges.length;
+            
+            // Count exchanges with volume data
+            const exchangesWithVolume = exchanges.filter(e => 
+                e.daily_volume && e.daily_volume !== 'نامشخص'
+            ).length;
+            
+            document.getElementById('totalVolume').textContent = 
+                exchangesWithVolume > 0 ? `${exchangesWithVolume} صرافی` : 'نامشخص';
+        }
+
+        // Show error message
+        function showError(message) {
+            const error = document.getElementById('error');
+            const table = document.getElementById('exchangesTable');
+            
+            table.style.display = 'none';
+            error.style.display = 'block';
+            error.textContent = escapeHtml(message);
+        }
+
+        // Load exchanges on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadExchanges();
+        });
+    </script>
+</body>
+</html>
